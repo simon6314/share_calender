@@ -7,18 +7,20 @@
   <title>共同行事曆</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261211a">
+  <link rel="stylesheet" href="style.css?v=20261211c">
 </head>
 <body>
   <header class="top">
     <div>
-      <h1>🗓️ 共同行事曆</h1>
+      <h1>🗓️ <span class="tt">共同行事曆</span></h1>
       <div class="sub">🐎 精靈 &amp; 🦊 小狐狸</div>
     </div>
     <div class="sync"><i id="syncDot" class="dot"></i><span id="syncText">讀取中…</span></div>
   </header>
 
   <main>
+    <section id="hero" class="hero" aria-live="polite"></section>
+
     <section id="countdowns" class="countdowns" aria-label="紀念日倒數"></section>
 
     <section class="cal-card">
@@ -78,7 +80,8 @@
     </form>
   </div>
 
+  <button type="button" id="fab" class="fab" aria-label="新增行程">＋</button>
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=20261211a"></script>
+  <script src="app.js?v=20261211c"></script>
 </body>
 </html>
