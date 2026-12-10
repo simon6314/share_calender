@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7fb">
+  <title>共同行事曆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261211a">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>🗓️ 共同行事曆</h1>
+      <div class="sub">🐎 精靈 &amp; 🦊 小狐狸</div>
+    </div>
+    <div class="sync"><i id="syncDot" class="dot"></i><span id="syncText">讀取中…</span></div>
+  </header>
+
+  <main>
+    <section id="countdowns" class="countdowns" aria-label="紀念日倒數"></section>
+
+    <section class="cal-card">
+      <div class="cal-head">
+        <button type="button" id="prevM" class="round" aria-label="上個月">‹</button>
+        <button type="button" id="monthTitle" class="month-title" aria-label="回到今天"></button>
+        <button type="button" id="nextM" class="round" aria-label="下個月">›</button>
+      </div>
+      <div class="legend"><span><i class="c-elf"></i>精靈</span><span><i class="c-fox"></i>小狐狸</span><span><i class="c-both"></i>兩人</span></div>
+      <div class="weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="day-card">
+      <div class="day-head"><h2 id="dayTitle"></h2><button type="button" id="addBtn" class="primary">＋ 新增行程</button></div>
+      <div id="dayList" class="ev-list"></div>
+    </section>
+
+    <section class="day-card">
+      <h2>接下來兩週</h2>
+      <div id="upcoming" class="ev-list"></div>
+    </section>
+  </main>
+
+  <!-- 新增／編輯行程 -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <form id="evForm" class="sheet">
+      <div class="sheet-head"><h2 id="mTitle">新增行程</h2><button type="button" class="x" id="mClose" aria-label="關閉">✕</button></div>
+      <input type="hidden" id="fId">
+      <label>標題 <input id="fTitle" required maxlength="60" placeholder="例：看牙醫、結婚紀念日"></label>
+      <div class="two">
+        <label>日期 <input id="fDate" type="date" required></label>
+        <label>結束日期（多天才填） <input id="fEnd" type="date"></label>
+      </div>
+      <div class="two">
+        <label>時間（選填） <input id="fTime" type="time"></label>
+        <label>重複
+          <select id="fRepeat"><option>無</option><option>每週</option><option>每月</option><option>每年</option></select>
+        </label>
+      </div>
+      <div class="field">誰的行程
+        <div class="seg" id="fWho">
+          <button type="button" data-v="精靈">🐎 精靈</button><button type="button" data-v="小狐狸">🦊 小狐狸</button><button type="button" data-v="兩人">🐎🦊 兩人</button>
+        </div>
+      </div>
+      <div class="two">
+        <label>LINE 提醒
+          <select id="fRemind"><option>無</option><option value="當天">當天早上</option><option value="前一天">前一天早上</option></select>
+        </label>
+        <label class="check"><input id="fAnniv" type="checkbox"> 💝 紀念日（顯示倒數）</label>
+      </div>
+      <label>備註 <input id="fNote" maxlength="200"></label>
+      <div class="sheet-btns">
+        <button type="button" id="fDelete" class="danger hidden">刪除</button>
+        <button type="submit" class="primary" id="fSave">儲存</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js?v=20261211a"></script>
+</body>
+</html>
