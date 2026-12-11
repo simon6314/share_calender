@@ -157,7 +157,7 @@ function heroMessage() {
   const t = todayDate(), m = t.getMonth();
   const today = eventsOn(t);
   const ht = holidayOf(ymd(t)), hm = holidayOf(ymd(addDays(t, 1)));
-  if (ht && ht.off && !today.length) return `今天放假！${ht.name}快樂 🎌`;
+  if (ht && ht.off && !today.length) return `今天放假！${ht.name}快樂 ${holEmoji(ht.name)}`;
   if (hm && hm.off && !(ht && ht.off) && !today.length) return `明天開始放假（${hm.name}）🎉`;
   if (today.length) return today.length === 1 ? `今天有「${today[0].title}」${evEmoji(today[0]) || '📌'}` : `今天有 ${today.length} 個行程，加油！💪`;
   const tom = eventsOn(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1));
@@ -225,6 +225,8 @@ function renderCountdowns() {
   }).join('');
 }
 
+const HOL_EMOJI = { '元旦': '🎆', '春節': '🧧', '和平紀念日': '🕊️', '兒童清明': '🌿', '勞動節': '🛠️', '端午節': '🐲', '中秋節': '🥮', '中秋・教師節': '🥮', '教師節': '📚', '國慶日': '🎇', '光復節': '🏛️', '行憲紀念日': '📜' };
+const holEmoji = name => HOL_EMOJI[name] || '🏖️';
 const HOL_SHORT = { '和平紀念日': '228', '行憲紀念日': '行憲', '中秋・教師節': '中秋', '父親節・七夕': '父親節', '兒童清明': '清明' };
 function renderGrid(dir) {
   const v = state.view, y = v.getFullYear(), m = v.getMonth(), deco = MONTH_DECO[m];
@@ -250,7 +252,7 @@ function renderGrid(dir) {
 }
 
 const md = d => `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
-const holTag = h => h ? `<span class="htag${h.off ? '' : ' fest'}">${h.off ? '🎌 ' : ''}${esc(h.name)}${h.off ? '・放假' : ''}</span>` : '';
+const holTag = h => h ? `<span class="htag${h.off ? '' : ' fest'}">${h.off ? holEmoji(h.name) + ' ' : ''}${esc(h.name)}${h.off ? '・放假' : ''}</span>` : '';
 function evRow(ev, day, endDay, ongoing) {
   const multi = day && endDay && ymd(endDay) !== ymd(day);
   const when = !day ? '' : !multi ? md(day) : ongoing ? `進行中・到 ${md(endDay)}` : `${md(day)}～${md(endDay)}・${Math.round((endDay - day) / 86400000) + 1} 天`;
@@ -318,7 +320,7 @@ function renderUpcoming() {
     let e0 = d; while (holidayOf(ymd(addDays(e0, 1)))?.name === h.name) e0 = addDays(e0, 1);
     if (s0 <= tmr) continue;
     const n = Math.round((e0 - s0) / 86400000) + 1;
-    rows.push({ at: s0, hol: true, html: `<div class="ev hol-row"><i class="bar"></i><span class="ev-emo" aria-hidden="true">🎌</span><span><b>${esc(h.name)}${n > 1 ? ` 連假 ${n} 天` : ''}</b><small>${n > 1 ? `${md(s0)}～${md(e0)}` : md(s0)} · 國定假日</small></span><span></span></div>` });
+    rows.push({ at: s0, hol: true, html: `<div class="ev hol-row"><i class="bar"></i><span class="ev-emo" aria-hidden="true">${holEmoji(h.name)}</span><span><b>${esc(h.name)}${n > 1 ? ` 連假 ${n} 天` : ''}</b><small>${n > 1 ? `${md(s0)}～${md(e0)}` : md(s0)} · 國定假日</small></span><span></span></div>` });
   }
   rows.sort((a, b) => a.at - b.at || (b.hol ? 1 : 0) - (a.hol ? 1 : 0));
   $('upcoming').innerHTML = rows.length ? rows.map(r => r.html).join('') : '<div class="empty"><span class="empty-ico">🌿</span>接下來兩週很悠閒，來排點好玩的吧！</div>';
