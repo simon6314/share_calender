@@ -205,6 +205,7 @@ function render() {
   renderCountdowns();
   renderGrid();
   renderDay();
+  renderSoon();
   renderUpcoming();
 }
 
@@ -259,11 +260,32 @@ function renderDay() {
   const evs = eventsOn(d);
   $('dayList').innerHTML = evs.length ? evs.map(ev => evRow(ev)).join('') : `<div class="empty"><span class="empty-ico">${d.getDay() % 6 === 0 ? '🛋️' : '🌤️'}</span>${EMPTY_TALK[d.getDate() % EMPTY_TALK.length]}</div>`;
 }
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+// 找出某一天這個行程連續的起訖日（多天行程用）
+function evSpan(ev, d) {
+  let s0 = d, e0 = d, k = 0;
+  while (k++ < 120 && occursOn(ev, addDays(s0, -1))) s0 = addDays(s0, -1);
+  k = 0;
+  while (k++ < 120 && occursOn(ev, addDays(e0, 1))) e0 = addDays(e0, 1);
+  return { from: s0, to: e0 };
+}
+function dayRows(d) {
+  const t = todayDate();
+  return eventsOn(d).map(ev => {
+    const { from, to } = evSpan(ev, d);
+    return ymd(from) === ymd(to) ? evRow(ev) : evRow(ev, from, to, from < t);
+  }).join('');
+}
+function renderSoon() {
+  const t = todayDate(), m = addDays(t, 1);
+  $('todayDate').textContent = md(t); $('tmrDate').textContent = md(m);
+  $('todayList').innerHTML = dayRows(t) || '<div class="empty mini">今天沒有行程，好好放鬆 ☕</div>';
+  $('tmrList').innerHTML = dayRows(m) || '<div class="empty mini">明天也是自由的一天 🌈</div>';
+}
 function renderUpcoming() {
-  // 同一個行程連續好幾天（例如旅行）合成一筆，顯示「開始 ～ 結束」
-  const t = todayDate(), runs = [], open = {};
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  for (let i = 0; i < 14; i++) {
+  // 後天起的兩週；同一個行程連續好幾天（例如旅行）合成一筆，顯示「開始 ～ 結束」
+  const t = todayDate(), tmr = addDays(t, 1), runs = [], open = {};
+  for (let i = 2; i < 16; i++) {
     const d = addDays(t, i);
     eventsOn(d).forEach(ev => {
       const r = open[ev.id];
@@ -271,15 +293,12 @@ function renderUpcoming() {
       else { const nr = { ev, start: d, end: d }; runs.push(nr); open[ev.id] = nr; }
     });
   }
+  const rows = [];
   runs.forEach(r => {
-    // 往前、往後找出真正的起訖日（可能在兩週範圍之外）
-    let s0 = r.start, e0 = r.end, k = 0;
-    while (k++ < 120 && occursOn(r.ev, addDays(s0, -1))) s0 = addDays(s0, -1);
-    k = 0;
-    while (k++ < 120 && occursOn(r.ev, addDays(e0, 1))) e0 = addDays(e0, 1);
-    r.ongoing = s0 < t; r.from = s0; r.to = e0;
+    const { from, to } = evSpan(r.ev, r.start);
+    if (from <= tmr) return;   // 今天／明天已經顯示過
+    rows.push(evRow(r.ev, from, to, false));
   });
-  const rows = runs.map(r => evRow(r.ev, r.from, r.to, r.ongoing));
   $('upcoming').innerHTML = rows.length ? rows.join('') : '<div class="empty"><span class="empty-ico">🌿</span>接下來兩週很悠閒，來排點好玩的吧！</div>';
 }
 
@@ -344,7 +363,7 @@ $('grid').addEventListener('click', e => {
   renderGrid(); renderDay();
 });
 $('grid').addEventListener('dblclick', e => { const c = e.target.closest('[data-day]'); if (c) openForm(null, c.dataset.day); });
-['dayList', 'upcoming', 'countdowns'].forEach(id => $(id).addEventListener('click', e => {
+['dayList', 'upcoming', 'countdowns', 'todayList', 'tmrList'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   const ev = state.events.find(x => x.id === b.dataset.id); if (ev) openForm(ev);
 }));

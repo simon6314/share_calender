@@ -197,3 +197,12 @@ h2 { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 今天／明天 */
+.soon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.soon-col h2 { margin-bottom: 8px; }
+.soon-col h2 small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.today-col { background: linear-gradient(160deg, #fffbea, #fff); border-color: #fde68a; }
+.tmr-col { background: linear-gradient(160deg, #f1f0ff, #fff); border-color: #ddd6fe; }
+.empty.mini { padding: 10px 8px; font-size: 13px; }
+@media (max-width: 600px) { .soon { grid-template-columns: 1fr; } }
