@@ -256,9 +256,11 @@ function evRow(ev, day, endDay, ongoing) {
 function renderDay() {
   const d = state.sel;
   const isToday = ymd(d) === ymd(todayDate());
+  // 選到今天或明天時，下面的「今天／明天」卡片已經有了，這張就收起來
+  $('dayCard').classList.toggle('hidden', isToday || ymd(d) === ymd(addDays(todayDate(), 1)));
   $('dayTitle').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WEEK[d.getDay()]}）${isToday ? '・今天' : ''}`;
   const evs = eventsOn(d);
-  $('dayList').innerHTML = evs.length ? evs.map(ev => evRow(ev)).join('') : `<div class="empty"><span class="empty-ico">${d.getDay() % 6 === 0 ? '🛋️' : '🌤️'}</span>${EMPTY_TALK[d.getDate() % EMPTY_TALK.length]}</div>`;
+  $('dayList').innerHTML = evs.length ? dayRows(d) : `<div class="empty"><span class="empty-ico">${d.getDay() % 6 === 0 ? '🛋️' : '🌤️'}</span>${EMPTY_TALK[d.getDate() % EMPTY_TALK.length]}</div>`;
 }
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 // 找出某一天這個行程連續的起訖日（多天行程用）

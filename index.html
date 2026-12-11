@@ -7,7 +7,7 @@
   <title>共同行事曆</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261211h">
+  <link rel="stylesheet" href="style.css?v=20261211i">
 </head>
 <body>
   <header class="top">
@@ -21,6 +21,22 @@
   <main>
     <section id="hero" class="hero" aria-live="polite"></section>
 
+    <section class="cal-card">
+      <div class="cal-head">
+        <button type="button" id="prevM" class="round" aria-label="上個月">‹</button>
+        <button type="button" id="monthTitle" class="month-title" aria-label="回到今天"></button>
+        <button type="button" id="nextM" class="round" aria-label="下個月">›</button>
+      </div>
+      <div class="legend"><span><i class="c-elf"></i>精靈</span><span><i class="c-fox"></i>小狐狸</span><span><i class="c-both"></i>兩人</span></div>
+      <div class="weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="day-card" id="dayCard">
+      <div class="day-head"><h2 id="dayTitle"></h2><button type="button" id="addBtn" class="primary">＋ 新增行程</button></div>
+      <div id="dayList" class="ev-list"></div>
+    </section>
+
     <section class="soon" aria-label="今天與明天">
       <div class="day-card soon-col today-col"><h2>☀️ 今天 <small id="todayDate"></small></h2><div id="todayList" class="ev-list"></div></div>
       <div class="day-card soon-col tmr-col"><h2>🌙 明天 <small id="tmrDate"></small></h2><div id="tmrList" class="ev-list"></div></div>
@@ -33,21 +49,6 @@
 
     <section id="countdowns" class="countdowns" aria-label="紀念日倒數"></section>
 
-    <section class="cal-card">
-      <div class="cal-head">
-        <button type="button" id="prevM" class="round" aria-label="上個月">‹</button>
-        <button type="button" id="monthTitle" class="month-title" aria-label="回到今天"></button>
-        <button type="button" id="nextM" class="round" aria-label="下個月">›</button>
-      </div>
-      <div class="legend"><span><i class="c-elf"></i>精靈</span><span><i class="c-fox"></i>小狐狸</span><span><i class="c-both"></i>兩人</span></div>
-      <div class="weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-      <div id="grid" class="grid"></div>
-    </section>
-
-    <section class="day-card">
-      <div class="day-head"><h2 id="dayTitle"></h2><button type="button" id="addBtn" class="primary">＋ 新增行程</button></div>
-      <div id="dayList" class="ev-list"></div>
-    </section>
 
   </main>
 
@@ -88,6 +89,6 @@
 
   <button type="button" id="fab" class="fab" aria-label="新增行程">＋</button>
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=20261211h"></script>
+  <script src="app.js?v=20261211i"></script>
 </body>
 </html>
