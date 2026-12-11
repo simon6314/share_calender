@@ -156,6 +156,9 @@ let talkIdx = 0;
 function heroMessage() {
   const t = todayDate(), m = t.getMonth();
   const today = eventsOn(t);
+  const ht = holidayOf(ymd(t)), hm = holidayOf(ymd(addDays(t, 1)));
+  if (ht && ht.off && !today.length) return `今天放假！${ht.name}快樂 🎌`;
+  if (hm && hm.off && !(ht && ht.off) && !today.length) return `明天開始放假（${hm.name}）🎉`;
   if (today.length) return today.length === 1 ? `今天有「${today[0].title}」${evEmoji(today[0]) || '📌'}` : `今天有 ${today.length} 個行程，加油！💪`;
   const tom = eventsOn(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1));
   if (tom.length) return `明天要「${tom[0].title}」，別忘了喔 ${evEmoji(tom[0]) || '⏰'}`;
@@ -222,6 +225,7 @@ function renderCountdowns() {
   }).join('');
 }
 
+const HOL_SHORT = { '和平紀念日': '228', '行憲紀念日': '行憲', '中秋・教師節': '中秋', '父親節・七夕': '父親節', '兒童清明': '清明' };
 function renderGrid(dir) {
   const v = state.view, y = v.getFullYear(), m = v.getMonth(), deco = MONTH_DECO[m];
   $('monthTitle').innerHTML = `<span class="md" aria-hidden="true">${deco[0]}</span>${y} 年 <em>${m + 1}</em> 月<span class="md r" aria-hidden="true">${deco[1]}</span>`;
@@ -233,9 +237,10 @@ function renderGrid(dir) {
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const evs = eventsOn(d), key = ymd(d);
-    const cls = ['cell', d.getMonth() !== m ? 'out' : '', key === today ? 'today' : '', key === sel ? 'sel' : '', d.getDay() % 6 === 0 ? 'wkend' : ''].join(' ');
-    html += `<button type="button" class="${cls}" data-day="${key}" aria-label="${d.getMonth() + 1}月${d.getDate()}日，${evs.length} 個行程">
-      <span class="d">${d.getDate()}</span>
+    const hol = holidayOf(key);
+    const cls = ['cell', d.getMonth() !== m ? 'out' : '', key === today ? 'today' : '', key === sel ? 'sel' : '', d.getDay() % 6 === 0 ? 'wkend' : '', hol ? (hol.off ? 'hol' : 'fest') : ''].join(' ');
+    html += `<button type="button" class="${cls}" data-day="${key}" aria-label="${d.getMonth() + 1}月${d.getDate()}日${hol ? '，' + hol.name : ''}，${evs.length} 個行程">
+      <span class="d">${d.getDate()}</span>${hol ? `<span class="hname">${esc(HOL_SHORT[hol.name] || hol.name)}</span>` : ''}
       ${evs.slice(0, 2).map(ev => `<span class="chip ${WHO_CLS[ev.who] || 'both'}${evEmoji(ev) ? ' has-emo' : ''}">${evEmoji(ev)}<span class="ct">${esc(ev.title)}</span></span>`).join('')}
       ${evs.length > 2 ? `<span class="more">+${evs.length - 2}</span>` : ''}${evs.some(ev => ev.anniv) ? '<i class="heart" aria-hidden="true">💗</i>' : ''}</button>`;
   }
@@ -245,6 +250,7 @@ function renderGrid(dir) {
 }
 
 const md = d => `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
+const holTag = h => h ? `<span class="htag${h.off ? '' : ' fest'}">${h.off ? '🎌 ' : ''}${esc(h.name)}${h.off ? '・放假' : ''}</span>` : '';
 function evRow(ev, day, endDay, ongoing) {
   const multi = day && endDay && ymd(endDay) !== ymd(day);
   const when = !day ? '' : !multi ? md(day) : ongoing ? `進行中・到 ${md(endDay)}` : `${md(day)}～${md(endDay)}・${Math.round((endDay - day) / 86400000) + 1} 天`;
@@ -258,7 +264,8 @@ function renderDay() {
   const isToday = ymd(d) === ymd(todayDate());
   // 選到今天或明天時，下面的「今天／明天」卡片已經有了，這張就收起來
   $('dayCard').classList.toggle('hidden', isToday || ymd(d) === ymd(addDays(todayDate(), 1)));
-  $('dayTitle').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WEEK[d.getDay()]}）${isToday ? '・今天' : ''}`;
+  const hol = holidayOf(ymd(d));
+  $('dayTitle').innerHTML = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WEEK[d.getDay()]}）${holTag(hol)}`;
   const evs = eventsOn(d);
   $('dayList').innerHTML = evs.length ? dayRows(d) : `<div class="empty"><span class="empty-ico">${d.getDay() % 6 === 0 ? '🛋️' : '🌤️'}</span>${EMPTY_TALK[d.getDate() % EMPTY_TALK.length]}</div>`;
 }
@@ -280,7 +287,7 @@ function dayRows(d) {
 }
 function renderSoon() {
   const t = todayDate(), m = addDays(t, 1);
-  $('todayDate').textContent = md(t); $('tmrDate').textContent = md(m);
+  $('todayDate').innerHTML = md(t) + holTag(holidayOf(ymd(t))); $('tmrDate').innerHTML = md(m) + holTag(holidayOf(ymd(m)));
   $('todayList').innerHTML = dayRows(t) || '<div class="empty mini">今天沒有行程，好好放鬆 ☕</div>';
   $('tmrList').innerHTML = dayRows(m) || '<div class="empty mini">明天也是自由的一天 🌈</div>';
 }
@@ -299,9 +306,22 @@ function renderUpcoming() {
   runs.forEach(r => {
     const { from, to } = evSpan(r.ev, r.start);
     if (from <= tmr) return;   // 今天／明天已經顯示過
-    rows.push(evRow(r.ev, from, to, false));
+    rows.push({ at: from, html: evRow(r.ev, from, to, false) });
   });
-  $('upcoming').innerHTML = rows.length ? rows.join('') : '<div class="empty"><span class="empty-ico">🌿</span>接下來兩週很悠閒，來排點好玩的吧！</div>';
+  // 國定假日連假：同名的連續放假日合成一筆
+  for (let i = 2; i < 16; i++) {
+    const d = addDays(t, i), h = holidayOf(ymd(d));
+    if (!h || !h.off) continue;
+    const prev = holidayOf(ymd(addDays(d, -1)));
+    if (prev && prev.off && prev.name === h.name && i > 2) continue;
+    let s0 = d; while (holidayOf(ymd(addDays(s0, -1)))?.name === h.name) s0 = addDays(s0, -1);
+    let e0 = d; while (holidayOf(ymd(addDays(e0, 1)))?.name === h.name) e0 = addDays(e0, 1);
+    if (s0 <= tmr) continue;
+    const n = Math.round((e0 - s0) / 86400000) + 1;
+    rows.push({ at: s0, hol: true, html: `<div class="ev hol-row"><i class="bar"></i><span class="ev-emo" aria-hidden="true">🎌</span><span><b>${esc(h.name)}${n > 1 ? ` 連假 ${n} 天` : ''}</b><small>${n > 1 ? `${md(s0)}～${md(e0)}` : md(s0)} · 國定假日</small></span><span></span></div>` });
+  }
+  rows.sort((a, b) => a.at - b.at || (b.hol ? 1 : 0) - (a.hol ? 1 : 0));
+  $('upcoming').innerHTML = rows.length ? rows.map(r => r.html).join('') : '<div class="empty"><span class="empty-ico">🌿</span>接下來兩週很悠閒，來排點好玩的吧！</div>';
 }
 
 // ── 表單 ──

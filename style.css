@@ -206,3 +206,14 @@ h2 { font-size: 16px; }
 .tmr-col { background: linear-gradient(160deg, #f1f0ff, #fff); border-color: #ddd6fe; }
 .empty.mini { padding: 10px 8px; font-size: 13px; }
 @media (max-width: 600px) { .soon { grid-template-columns: 1fr; } }
+
+/* 國定假日 */
+.cell.hol { background: #fff1f2; }
+.cell.hol .d { color: #e11d48; }
+.cell .hname { font-size: 9.5px; line-height: 1.2; color: #e11d48; padding-left: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.cell.fest .hname { color: #a855f7; font-weight: 500; }
+.htag { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 700; color: #e11d48; background: #ffe4e6; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+.htag.fest { color: #9333ea; background: #f3e8ff; }
+.ev.hol-row { background: #fff5f6; border-style: dashed; border-color: #fecdd3; cursor: default; }
+.ev.hol-row .bar { background: #fb7185; }
+.ev.hol-row .ev-emo { background: #ffe4e6; }
