@@ -1,6 +1,6 @@
 // 共同行事曆：資料存在 Google 試算表（apps-script/Code.gs），兩個人看同一份
 // 部署 Apps Script 後，把網址貼到這裡
-const API_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbw129HFFcfTrGLRf6Vu1b3_3Cyo13ASKh2ytmDILx5ujwNxFRFU1vtNyJlE5DgOB6kX/exec';
 const TOKEN_KEY = 'shared_calendar_token';   // 後端有設定 TOKEN 時才需要
 const CACHE_KEY = 'shared_calendar_cache_v1';
 
