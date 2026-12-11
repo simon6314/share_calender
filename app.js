@@ -243,8 +243,11 @@ function renderGrid(dir) {
   if (dir) { g.classList.remove('slide-l', 'slide-r'); void g.offsetWidth; g.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
 }
 
-function evRow(ev, day) {
-  const sub = [day ? `${day.getMonth() + 1}/${day.getDate()}（${WEEK[day.getDay()]}）` : '', ev.time, ev.repeat !== '無' ? '🔁 ' + ev.repeat : '', ev.note].filter(Boolean).map(esc).join(' · ');
+const md = d => `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
+function evRow(ev, day, endDay, ongoing) {
+  const multi = day && endDay && ymd(endDay) !== ymd(day);
+  const when = !day ? '' : !multi ? md(day) : ongoing ? `進行中・到 ${md(endDay)}` : `${md(day)}～${md(endDay)}・${Math.round((endDay - day) / 86400000) + 1} 天`;
+  const sub = [when, ev.time, ev.repeat !== '無' ? '🔁 ' + ev.repeat : '', ev.note].filter(Boolean).map(esc).join(' · ');
   return `<button type="button" class="ev ${WHO_CLS[ev.who] || 'both'}" data-id="${esc(ev.id)}"><i class="bar"></i>
     <span class="ev-emo" aria-hidden="true">${evEmoji(ev) || WHO_ICON[ev.who] || '📌'}</span><span><b>${esc(ev.title)}</b><small>${WHO_ICON[ev.who] || ''} ${sub}</small></span>
     <span class="tags">${ev.anniv ? '💝' : ''}${ev.remind !== '無' ? '🔔' : ''}</span></button>`;
@@ -257,11 +260,26 @@ function renderDay() {
   $('dayList').innerHTML = evs.length ? evs.map(ev => evRow(ev)).join('') : `<div class="empty"><span class="empty-ico">${d.getDay() % 6 === 0 ? '🛋️' : '🌤️'}</span>${EMPTY_TALK[d.getDate() % EMPTY_TALK.length]}</div>`;
 }
 function renderUpcoming() {
-  const t = todayDate(), rows = [];
+  // 同一個行程連續好幾天（例如旅行）合成一筆，顯示「開始 ～ 結束」
+  const t = todayDate(), runs = [], open = {};
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   for (let i = 0; i < 14; i++) {
-    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
-    eventsOn(d).forEach(ev => rows.push(evRow(ev, d)));
+    const d = addDays(t, i);
+    eventsOn(d).forEach(ev => {
+      const r = open[ev.id];
+      if (r && ymd(addDays(r.end, 1)) === ymd(d)) r.end = d;
+      else { const nr = { ev, start: d, end: d }; runs.push(nr); open[ev.id] = nr; }
+    });
   }
+  runs.forEach(r => {
+    // 往前、往後找出真正的起訖日（可能在兩週範圍之外）
+    let s0 = r.start, e0 = r.end, k = 0;
+    while (k++ < 120 && occursOn(r.ev, addDays(s0, -1))) s0 = addDays(s0, -1);
+    k = 0;
+    while (k++ < 120 && occursOn(r.ev, addDays(e0, 1))) e0 = addDays(e0, 1);
+    r.ongoing = s0 < t; r.from = s0; r.to = e0;
+  });
+  const rows = runs.map(r => evRow(r.ev, r.from, r.to, r.ongoing));
   $('upcoming').innerHTML = rows.length ? rows.join('') : '<div class="empty"><span class="empty-ico">🌿</span>接下來兩週很悠閒，來排點好玩的吧！</div>';
 }
 
