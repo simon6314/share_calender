@@ -2,7 +2,7 @@
 // 部署：部署 → 新增部署作業 → 網頁應用程式（執行身分：我；存取權：任何人）→ 把網址貼到 app.js 的 API_URL
 // 指令碼屬性（專案設定 → 指令碼屬性）：
 //   LINE_TOKEN、GROUP_ID：LINE 提醒用，可以直接沿用帳單管理專案的同一組值
-//   TOKEN（選填）：設定後，網頁第一次開啟要輸入這組存取碼才能讀寫
+//   TOKEN（必填）：自己取一組密碼，網頁第一次開啟要輸入才能讀寫；沒設定的話一律拒絕
 // LINE 提醒：設定好屬性後，在編輯器執行一次 installReminderTrigger()，之後每天早上 8 點自動檢查
 
 const EVENT_SHEET = '行程';
@@ -22,7 +22,8 @@ function doGet(e) {
 
 function handle(p) {
   const expected = PropertiesService.getScriptProperties().getProperty('TOKEN');
-  if (expected && p.token !== expected) return { ok: false, error: 'unauthorized' };
+  if (!expected) return { ok: false, error: 'no_token' };   // 沒設密碼就不放行，避免行程公開
+  if (String(p.token || '') !== expected) return { ok: false, error: 'unauthorized' };
   sheet_();
   if (p.action === 'list') return { ok: true, events: readEvents_() };
   if (p.action === 'save') return withLock_(() => saveEvent_(JSON.parse(p.data || '{}')));

@@ -12,5 +12,5 @@
 1. 建立新的 Google 試算表 → 擴充功能 → Apps Script，貼上 `apps-script/Code.gs`
 2. 部署 → 新增部署作業 → 網頁應用程式（執行身分：我；存取權：任何人），複製網址
 3. 把網址貼到 `app.js` 的 `API_URL`
-4. 指令碼屬性加上 `LINE_TOKEN`、`GROUP_ID`（可沿用帳單管理專案的值），選填 `TOKEN`（存取碼）
+4. 指令碼屬性加上 `LINE_TOKEN`、`GROUP_ID`（可沿用帳單管理專案的值），以及必填的 `TOKEN`（自己取的密碼，網頁第一次開啟時輸入）
 5. 在 Apps Script 編輯器執行一次 `installReminderTrigger()`，開啟每日提醒

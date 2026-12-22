@@ -1,7 +1,6 @@
 // 共同行事曆：資料存在 Google 試算表（apps-script/Code.gs），兩個人看同一份
 // 部署 Apps Script 後，把網址貼到這裡
 const API_URL = 'https://script.google.com/macros/s/AKfycbw129HFFcfTrGLRf6Vu1b3_3Cyo13ASKh2ytmDILx5ujwNxFRFU1vtNyJlE5DgOB6kX/exec';
-const TOKEN_KEY = 'shared_calendar_token';   // 後端有設定 TOKEN 時才需要
 const CACHE_KEY = 'shared_calendar_cache_v1';
 
 const $ = id => document.getElementById(id);
@@ -18,15 +17,11 @@ const state = { events: [], view: null, sel: null };
 // ── 後端 ──
 async function api(params) {
   if (!API_URL || API_URL.startsWith('PASTE_')) throw new Error('尚未設定 API_URL');
-  let token = '';
-  try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { /* ignore */ }
-  const qs = new URLSearchParams({ ...params, token }).toString();
-  const res = await fetch(API_URL + '?' + qs);
-  const data = await res.json();
-  if (data.error === 'unauthorized') {
-    const t = prompt('請輸入行事曆的存取碼');
-    if (t) { try { localStorage.setItem(TOKEN_KEY, t.trim()); } catch (e) { /* ignore */ } return api(params); }
-  }
+  // 密碼：第一次輸入後記在這台裝置（auth.js）
+  const data = await SiteAuth.call(async token => {
+    const res = await fetch(API_URL + '?' + new URLSearchParams({ ...params, token }));
+    return res.json();
+  });
   if (!data.ok) throw new Error(data.error || '未知錯誤');
   return data;
 }
@@ -43,7 +38,8 @@ async function load() {
     setSync('ok', '已同步 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }));
     render();
   } catch (err) {
-    setSync('err', err.message === '尚未設定 API_URL' ? '尚未連接試算表' : '同步失敗');
+    setSync('err', err.message === '尚未設定 API_URL' ? '尚未連接試算表' : /密碼/.test(err.message) ? '需要密碼' : '同步失敗');
+    if (/密碼/.test(err.message)) toast(err.message);
   }
 }
 
