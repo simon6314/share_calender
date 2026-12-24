@@ -32,6 +32,8 @@ const FESTIVALS = {
   '2026-02-14': '情人節', '2026-03-03': '元宵節', '2026-08-08': '父親節', '2026-08-19': '七夕', '2026-12-24': '平安夜',
   '2027-02-14': '情人節', '2027-02-20': '元宵節', '2027-08-08': '父親節・七夕', '2027-12-24': '平安夜',
 };
+// 農曆初一的日期：用來標示除夕、初一～初五，加新年度時一起補
+const LUNAR_NEW_YEAR = ['2026-02-17', '2027-02-06'];
 const HOLIDAYS = {};
 (function buildHolidays() {
   const p = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -39,6 +41,11 @@ const HOLIDAYS = {};
   HOLIDAY_RANGES.forEach(([a, b, name]) => {
     for (let d = p(a); d <= p(b); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) HOLIDAYS[key(d)] = { name, off: true };
   });
+  // 春節每天的名稱放在 day，連假名稱（name）不變
+  LUNAR_NEW_YEAR.forEach(s => ['除夕', '初一', '初二', '初三', '初四', '初五'].forEach((day, i) => {
+    const d = p(s), k = key(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i - 1));
+    HOLIDAYS[k] = { name: '春節', off: true, ...HOLIDAYS[k], day };
+  }));
   // 母親節：5 月第二個星期日
   [2026, 2027, 2028].forEach(y => { const f = new Date(y, 4, 1); FESTIVALS[key(new Date(y, 4, 1 + ((7 - f.getDay()) % 7) + 7))] = '母親節'; });
   Object.entries(FESTIVALS).forEach(([k, name]) => { if (!HOLIDAYS[k]) HOLIDAYS[k] = { name, off: false }; });

@@ -237,8 +237,8 @@ function renderGrid(dir) {
     const evs = eventsOn(d), key = ymd(d);
     const hol = holidayOf(key);
     const cls = ['cell', d.getMonth() !== m ? 'out' : '', key === today ? 'today' : '', key === sel ? 'sel' : '', d.getDay() % 6 === 0 ? 'wkend' : '', hol ? (hol.off ? 'hol' : 'fest') : ''].join(' ');
-    html += `<button type="button" class="${cls}" data-day="${key}" aria-label="${d.getMonth() + 1}月${d.getDate()}日${hol ? '，' + hol.name : ''}，${evs.length} 個行程">
-      <span class="d">${d.getDate()}</span>${hol ? `<span class="hname">${esc(HOL_SHORT[hol.name] || hol.name)}</span>` : ''}
+    html += `<button type="button" class="${cls}" data-day="${key}" aria-label="${d.getMonth() + 1}月${d.getDate()}日${hol ? '，' + hol.name + (hol.day || '') : ''}，${evs.length} 個行程">
+      <span class="d">${d.getDate()}</span>${hol ? `<span class="hname">${esc(hol.day || HOL_SHORT[hol.name] || hol.name)}</span>` : ''}
       ${evs.slice(0, 2).map(ev => `<span class="chip ${WHO_CLS[ev.who] || 'both'}${evEmoji(ev) ? ' has-emo' : ''}">${evEmoji(ev)}<span class="ct">${esc(ev.title)}</span></span>`).join('')}
       ${evs.length > 2 ? `<span class="more">+${evs.length - 2}</span>` : ''}${evs.some(ev => ev.anniv) ? '<i class="heart" aria-hidden="true">💗</i>' : ''}</button>`;
   }
@@ -248,7 +248,7 @@ function renderGrid(dir) {
 }
 
 const md = d => `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
-const holTag = h => h ? `<span class="htag${h.off ? '' : ' fest'}">${h.off ? holEmoji(h.name) + ' ' : ''}${esc(h.name)}${h.off ? '・放假' : ''}</span>` : '';
+const holTag = h => h ? `<span class="htag${h.off ? '' : ' fest'}">${h.off ? holEmoji(h.name) + ' ' : ''}${esc(h.name)}${h.day ? '・' + h.day : ''}${h.off ? '・放假' : ''}</span>` : '';
 function evRow(ev, day, endDay, ongoing) {
   const multi = day && endDay && ymd(endDay) !== ymd(day);
   const when = !day ? '' : !multi ? md(day) : ongoing ? `進行中・到 ${md(endDay)}` : `${md(day)}～${md(endDay)}・${Math.round((endDay - day) / 86400000) + 1} 天`;
